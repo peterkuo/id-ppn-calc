@@ -48,3 +48,11 @@ node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs id-ppn-calc
 - 特殊免稅／零稅率項目（如特定戰略物資 PPN Dibebaskan / 出口 0%）未納入單一開關，需依實際稅目認定。
 - 待 **GH 發布員**單線建倉、推送 `main`、啟用 Pages 並投遞 `directory-queue`（標註 `data-region="ID"` 與 `Beta`）。
 - 日後轉正（移除 `Beta`）前須補齊全 18 語系 UI（若取消豁免）與 5 角色黑盒假人驗貨（Persona QA）。
+
+## GitHub 發布紀錄（GH 發布員）
+- **發布時間**：2026-12-27T02:04:34.707Z
+- **GitHub 儲存庫**：https://github.com/peterkuo/id-ppn-calc（Public，分支 `main`）
+- **Pages 來源**：`main` 根目錄（`/`）
+- **正式網址**：https://peterkuo.github.io/id-ppn-calc/
+- **發布版號**：v001
+- **公關佇列**：已透過 `publish-app.mjs id-ppn-calc --sync --queue` 投遞至 `webApps` 待合批收錄。
