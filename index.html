@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="ID PPN 11%/12% VAT Calc — offline Indonesia 2025–2026 PPN calculator splitting Base Price, DPP Nilai Lain (11/12), and 12% VAT for general vs luxury (PPnBM) goods.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="ID PPN 11%/12% VAT Calc">
+  <meta property="og:description" content="Calculate Indonesia 2025–2026 PPN (12% × DPP Nilai Lain 11/12 = effective 11% vs full 12% luxury PPnBM), inclusive or exclusive, 100% offline.">
+  <title>ID PPN 11%/12% VAT Calc</title>
+  <!-- web:head -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./locales.js"></script>
+  <script defer src="./calc.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <script defer src="./versions.js"></script>
+  <!-- /web:head -->
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <strong id="appTitle">ID PPN 11%/12% VAT Calc</strong>
+          <span class="region-badge" data-text="regionBadge">ID Only</span>
+        </div>
+        <span class="ver-wrap" dir="ltr">
+          <small id="version"></small>
+          <small class="beta-tag">· Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <div class="top-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <section class="card hero-card" aria-live="polite">
+      <div class="hero-head">
+        <span id="heroLabel" class="label" data-text="heroLabelExcl">Total Incl. PPN</span>
+        <span id="statusPill" class="status-pill" data-category="general">General · Effective 11%</span>
+      </div>
+
+      <div class="hero-metric">
+        <output id="heroAmount" dir="ltr">Rp 1.110.000</output>
+        <span id="heroSub" class="sub-metric"></span>
+      </div>
+
+      <div class="breakdown-grid">
+        <div class="bd-cell">
+          <span data-text="bdBase">Selling Price (Base 100%)</span>
+          <strong id="bdBase" class="num" dir="ltr">Rp 1.000.000</strong>
+        </div>
+        <div class="bd-cell">
+          <span id="bdDppLabel" data-text="bdDppGeneral">DPP Nilai Lain (11/12)</span>
+          <strong id="bdDpp" class="num" dir="ltr">Rp 916.667</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="bdPpn">PPN (12% × DPP)</span>
+          <strong id="bdPpn" class="num accent-text" dir="ltr">Rp 110.000</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="bdTotal">Grand Total (Incl. PPN)</span>
+          <strong id="bdTotal" class="num" dir="ltr">Rp 1.110.000</strong>
+        </div>
+      </div>
+
+      <div class="compare-bar">
+        <span id="compareText" class="muted num"></span>
+      </div>
+    </section>
+
+    <section class="card controls-card">
+      <div class="field">
+        <label for="amount" class="label" data-text="amountLabel">Amount (IDR / Rp)</label>
+        <div class="amount-box">
+          <span class="currency-prefix" dir="ltr">Rp</span>
+          <input id="amount" type="number" inputmode="numeric" min="0" max="1000000000000000" step="1000" value="1000000">
+          <button id="clearAmount" type="button" class="clear-btn" aria-label="Clear amount">
+            <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+        <div class="preset-row" role="group" aria-label="Amount presets">
+          <button type="button" class="pill-sm" data-preset="100000" data-text="preset100k">100k</button>
+          <button type="button" class="pill-sm" data-preset="500000" data-text="preset500k">500k</button>
+          <button type="button" class="pill-sm" data-preset="1000000" data-text="preset1m">1M</button>
+          <button type="button" class="pill-sm" data-preset="10000000" data-text="preset10m">10M</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="label" data-text="modeLabel">Calculation mode</span>
+        <div class="mode-row" role="group">
+          <button type="button" class="seg-btn" data-mode="excl">
+            <strong data-text="modeExcl">Excl. VAT (+ PPN)</strong>
+            <small data-text="modeExclSub">Base → Add PPN</small>
+          </button>
+          <button type="button" class="seg-btn" data-mode="incl">
+            <strong data-text="modeIncl">Incl. VAT (Split)</strong>
+            <small data-text="modeInclSub">Total → Extract Base &amp; PPN</small>
+          </button>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="label" data-text="categoryLabel">Goods / Service category (PMK 131/2024)</span>
+        <div class="mode-row" role="group">
+          <button type="button" class="seg-btn" data-category="general">
+            <strong data-text="catGeneral">General Goods &amp; Services</strong>
+            <small data-text="catGeneralSub">12% × DPP 11/12 = Effective 11%</small>
+          </button>
+          <button type="button" class="seg-btn" data-category="luxury">
+            <strong data-text="catLuxury">Luxury Goods (PPnBM)</strong>
+            <small data-text="catLuxurySub">12% × Full DPP 100% = 12%</small>
+          </button>
+        </div>
+      </div>
+
+      <div class="action-row">
+        <button id="copySummary" type="button" class="btn-secondary">
+          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span data-text="copySummary">Copy Faktur breakdown</span>
+        </button>
+        <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
+      </div>
+      <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+    </section>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help &amp; Rules</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <button id="share" type="button" data-text="share">Share</button>
+
+    <section class="help-section">
+      <h3 data-text="roundingHeading">Rupiah Rounding (e-Faktur / Coretax)</h3>
+      <div class="rule-list" role="group">
+        <button type="button" class="rule-btn" data-rounding="round" data-text="roundStandard">Nearest Rupiah (Standard Round)</button>
+        <button type="button" class="rule-btn" data-rounding="floor" data-text="roundFloor">Truncate Down (Faktur Pajak Floor)</button>
+      </div>
+      <p data-text="roundingNote"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="regionHeading">Applicable Region &amp; Official Basis (ID)</h3>
+      <p data-text="regionNotice"></p>
+    </section>
+
+    <!-- web:install -->
+    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+    <p data-text="browserUpdates"></p>
+    <span id="updateStatus" role="status"></span>
+    <a id="offline" href="./offline.html" download="id-ppn-calc.html">
+      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+    </a>
+    <p data-text="downloadHelp"></p>
+    <details id="versions">
+      <summary data-text="pastTitle">Version history</summary>
+      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+      <p data-text="pastHint"></p>
+      <p id="versionNotice" role="status" hidden></p>
+      <ul id="pastVersions"></ul>
+      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+    </details>
+    <h3>iPhone / iPad</h3>
+    <p data-text="installApple"></p>
+    <h3>Android</h3>
+    <p data-text="installAndroid"></p>
+    <!-- /web:install -->
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=id-ppn-calc&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
+  </div>
+</body>
+</html>
