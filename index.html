@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html data-region="ID" lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -17,6 +17,8 @@
   <link rel="stylesheet" href="./style.css">
   <script defer src="./version.js"></script>
   <script defer src="./locales.js"></script>
+  <script defer src="./calc-kit.js"></script>
+  <script defer src="./calc-descriptor.js"></script>
   <script defer src="./calc.js"></script>
   <script defer src="./app.js"></script>
   <script defer src="./site.js"></script>
@@ -39,43 +41,44 @@
         </span>
       </div>
       <div class="top-actions">
-        <select id="language" aria-label="Language"></select>
         <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
       </div>
     </header>
 
-    <section class="card hero-card" aria-live="polite">
+    <div id="reviewBanner" class="review-banner" role="status" hidden></div>
+
+    <section class="card hero-card" id="heroCard" aria-live="polite">
       <div class="hero-head">
         <span id="heroLabel" class="label" data-text="heroLabelExcl">Total Incl. PPN</span>
         <span id="statusPill" class="status-pill" data-category="general">General · Effective 11%</span>
       </div>
 
       <div class="hero-metric">
-        <output id="heroAmount" dir="ltr">Rp 1.110.000</output>
-        <span id="heroSub" class="sub-metric"></span>
+        <output id="heroAmount" data-derived-output dir="ltr">Rp 1.110.000</output>
+        <span id="heroSub" data-derived-output class="sub-metric"></span>
       </div>
 
       <div class="breakdown-grid">
         <div class="bd-cell">
           <span data-text="bdBase">Selling Price (Base 100%)</span>
-          <strong id="bdBase" class="num" dir="ltr">Rp 1.000.000</strong>
+          <strong id="bdBase" data-derived-output class="num" dir="ltr">Rp 1.000.000</strong>
         </div>
         <div class="bd-cell">
           <span id="bdDppLabel" data-text="bdDppGeneral">DPP Nilai Lain (11/12)</span>
-          <strong id="bdDpp" class="num" dir="ltr">Rp 916.667</strong>
+          <strong id="bdDpp" data-derived-output class="num" dir="ltr">Rp 916.667</strong>
         </div>
         <div class="bd-cell">
           <span data-text="bdPpn">PPN (12% × DPP)</span>
-          <strong id="bdPpn" class="num accent-text" dir="ltr">Rp 110.000</strong>
+          <strong id="bdPpn" data-derived-output class="num accent-text" dir="ltr">Rp 110.000</strong>
         </div>
         <div class="bd-cell">
           <span data-text="bdTotal">Grand Total (Incl. PPN)</span>
-          <strong id="bdTotal" class="num" dir="ltr">Rp 1.110.000</strong>
+          <strong id="bdTotal" data-derived-output class="num" dir="ltr">Rp 1.110.000</strong>
         </div>
       </div>
 
       <div class="compare-bar">
-        <span id="compareText" class="muted num"></span>
+        <span id="compareText" data-derived-output class="muted num"></span>
       </div>
     </section>
 
@@ -89,6 +92,7 @@
             <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
           </button>
         </div>
+        <small id="amountDraftError" class="draft-error" role="alert" hidden></small>
         <div class="preset-row" role="group" aria-label="Amount presets">
           <button type="button" class="pill-sm" data-preset="100000" data-text="preset100k">100k</button>
           <button type="button" class="pill-sm" data-preset="500000" data-text="preset500k">500k</button>
@@ -141,6 +145,7 @@
       <h2 id="guide" data-text="help">Help &amp; Rules</h2>
       <button id="close" aria-label="Close">×</button>
     </form>
+    <select id="language" aria-label="Language"></select>
 
     <button id="share" type="button" data-text="share">Share</button>
 

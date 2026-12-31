@@ -1,6 +1,6 @@
 # id-ppn-calc 專案知識庫
 
-> 最後壓縮日期：2026-12-27
+> 最後壓縮日期：2027-01-01
 > 本檔為 `id-ppn-calc` 專案專屬知識（純標準 Markdown、隨專案 Git 保存，換任何 AI 皆可無痛接手；壓縮後建議 ≤ 150 行）。完整規則見 `../webapp-kit/docs/KNOWLEDGE.md`。
 
 ## ⚠️ 待裁決衝突／待確認是否過時
@@ -31,6 +31,9 @@
 ### 關鍵決策
 - `2026-12-27`｜金額格式採手動正規表達式千分位（`.` 分隔）｜印尼盾慣用點號分隔千分位（如 `Rp 1.110.000`），採不依賴系統 ICU locale 的純字串千分位函式 `formatIdr()`，確保 Node、各瀏覽器與離線單檔輸出完全一致。
 - `2026-12-27`｜僅使用標準 `localStorage.getItem/setItem/removeItem`｜配合 `tools/history.mjs` 的離線歸檔安全檢查，禁止 `localStorage.clear()` 或 `Object.keys(localStorage)`。
+- `2027-01-01`｜A 軌 `calculator-kit` 同位取代與舊版浮點缺陷修復｜改由 `tools/calculator-kit/descriptor.json` 編譯產出 `calc-kit.js`、`calc-descriptor.js` 與精確 BigInt 引擎，`calc.js` 退化為薄轉接層。三方對拍抓出舊版 JS 浮點誤差：`0.12 * (11 / 12) = 0.10999999999999999` 導致 `excl + general + round` 於 `50 + 100k` 少 1 Rp（如 `50` 算成 `5` 而非 `6`），以及 `excl + general + floor` 於 `500.000.000` 算成 `54.999.999`（正解 `55.000.000`）；BigInt 有理數運算（`11/100`、`11/111`、`12/112`）徹底歸零。
+- `2027-01-01`｜`history.mjs` 靜態正則踩坑｜`fixedHTML()` 會檢查 `/(?:href|src)\s*=/i`，一般 JS 變數名 `const src = ...` 也會被誤攔截；避免使用 `src` 作為變數名即可保持嚴格封存檢查不放鬆。
+- `2027-01-01`｜無損雙向遷移與 `reviewDue` 嚴守原則｜透過 `createRevisionSafeStorage` 保留既有 `id-ppn-calc.state.v1` 與 `id-ppn-calc.language`，同步寫入 `state.v2` 並回寫 `v1` 鏡像（支援回退演練且損毀 `v2` 不覆蓋）；`LAW_META.reviewDue` 嚴格保持 `2027-01-01` 不因換代自動順延，自 `2027-01-02` 起顯示提醒黃條並維持開放試算。
 
 ### 🚫 故意不做／已否決方案
 - 不內建特定品項（如汽車、珠寶、豪宅）之 PPnBM 稅率查詢表，避免超過 80/20 極簡原則並造成法定稅目誤判；由使用者依實際貨品類別直接切換「一般 (11%) / 奢侈品 PPnBM (12%)」。

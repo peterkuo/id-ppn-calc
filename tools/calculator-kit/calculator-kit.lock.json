@@ -1,0 +1,17 @@
+{
+  "schemaVersion": "1.0.0",
+  "engineVersion": "1.1.0",
+  "uiVersion": "1.2.0",
+  "compilerVersion": "1.1.0",
+  "r254Revision": 1,
+  "rulePackVersion": "2026.1.0.0",
+  "modules": {},
+  "hashes": {
+    "runtime": "a608349ecc12feb976b2087c99de436c5d84bfb2b9290e6e0f5c8136a7816cf3",
+    "browserBundle": "e2a044aeb65d72803a8c47bacf400605d6f0ccdbe7769d3c00469c6d454016b7",
+    "stylesheet": "c67541bfdd56518f7f758acbf0401d73c336c5725e3a24564327e86c16a9775c",
+    "descriptor": "6d561921ef0a83b6eef3eaf5c1f8c782b3b29b69100a8a6615c88d2e90fba98b",
+    "oracles": "de54c8049231d5ff5ab830d2edfc453ab1fe909da9a6b8a9b6b22534cfa05052",
+    "probes": "622e0573ba6b0bc9a0837f135176d8dfff0943ecebeb6a8708f589265ae87756"
+  }
+}

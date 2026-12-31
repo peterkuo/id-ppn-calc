@@ -29,6 +29,7 @@
 }
 
 body {
+  grid-template-columns: minmax(0, 1fr);
   margin: 0;
   padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap)) max(14px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
   min-height: 100vh;
@@ -38,6 +39,7 @@ body {
 }
 
 main {
+  grid-template-columns: minmax(0, 1fr);
   width: min(100%, 44rem);
   min-width: 0;
   display: grid;
@@ -126,6 +128,7 @@ button:active { filter: brightness(0.92) }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px }
 
 .card {
+  grid-template-columns: minmax(0, 1fr);
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: var(--radius);
@@ -223,6 +226,7 @@ button:active { filter: brightness(0.92) }
 }
 
 .field {
+  grid-template-columns: minmax(0, 1fr);
   display: grid;
   gap: 7px;
   min-width: 0;
@@ -509,3 +513,61 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere }
     scroll-behavior: auto !important;
   }
 }
+
+.review-banner {
+  background: var(--warn-soft);
+  border: 1px solid #e6cfa3;
+  color: var(--warn);
+  border-radius: 11px;
+  padding: 9px 12px;
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+
+.draft-error {
+  color: #9e2a2b;
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.hero-card.pending-input {
+  border-style: dashed;
+  border-color: var(--warn);
+}
+
+.hero-card.pending-input #heroAmount {
+  color: var(--muted);
+}
+
+.status-pill[data-category="pending"] {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+  :root { --top-gap: 12px; }
+}
+
+@media (min-width: 900px) {
+  main {
+    width: min(100%, 62rem);
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    gap: 16px;
+    align-items: start;
+  }
+  .topbar, .review-banner {
+    grid-column: 1 / -1;
+  }
+  .hero-card, .controls-card {
+    height: 100%;
+    align-content: start;
+  }
+}
+
+dialog #language { max-width: 100%; min-height: 44px; margin-block: 8px; }

@@ -81,7 +81,16 @@ const messages = {
     "latest": "Already up to date.",
     "updated": "Update saved. It will apply next time you open the app.",
     "updateFailed": "Update failed. Try again when online.",
-    "summaryTemplate": "ID PPN Calculation ({cat} · {mode})\nSelling Price (Base): {base}\n{dppLabel}: {dpp}\nPPN (12% × DPP): {ppn}\nTotal Incl. PPN: {total}"
+    "summaryTemplate": "ID PPN Calculation ({cat} · {mode})\nSelling Price (Base): {base}\n{dppLabel}: {dpp}\nPPN (12% × DPP): {ppn}\nTotal Incl. PPN: {total}",
+    "reviewDueBanner": "2025–2026 PPN constants (verified through {effectiveTo}; review due {reviewDue}). Calculator stays open — confirm current rates in DJP / Coretax.",
+    "pendingPill": "Paused · Check amount",
+    "pendingSub": "Enter a valid amount to update calculation.",
+    "amountErrorEmpty": "Enter an amount (0 or higher) to calculate.",
+    "amountErrorNegative": "Amount cannot be negative. Enter 0 or higher.",
+    "amountErrorDecimal": "Enter a whole Rupiah amount without decimals.",
+    "amountErrorRange": "Amount must be between 0 and 1.000.000.000.000.000.",
+    "amountErrorInvalid": "Enter a valid whole Rupiah amount.",
+    "storageConflict": "Another tab updated the saved settings. Reloaded latest state."
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -161,7 +170,16 @@ const messages = {
     "latest": "Versi sudah terbaru.",
     "updated": "Pembaruan akan diterapkan saat aplikasi dibuka kembali.",
     "updateFailed": "Pembaruan gagal. Periksa koneksi dan coba lagi.",
-    "summaryTemplate": "Simulasi PPN Indonesia ({cat} · {mode})\nHarga Jual (Dasar): {base}\n{dppLabel}: {dpp}\nPPN (12% × DPP): {ppn}\nTotal Termasuk PPN: {total}"
+    "summaryTemplate": "Simulasi PPN Indonesia ({cat} · {mode})\nHarga Jual (Dasar): {base}\n{dppLabel}: {dpp}\nPPN (12% × DPP): {ppn}\nTotal Termasuk PPN: {total}",
+    "reviewDueBanner": "Konstanta PPN 2025–2026 (diverifikasi hingga {effectiveTo}; jadwal tinjau {reviewDue}). Kalkulator tetap terbuka — pastikan tarif terbaru di DJP / Coretax.",
+    "pendingPill": "Dijeda · Periksa nominal",
+    "pendingSub": "Masukkan nominal yang valid untuk menghitung ulang.",
+    "amountErrorEmpty": "Masukkan nominal (0 atau lebih) untuk menghitung.",
+    "amountErrorNegative": "Nominal tidak boleh negatif. Masukkan 0 atau lebih.",
+    "amountErrorDecimal": "Masukkan nominal Rupiah bulat tanpa desimal.",
+    "amountErrorRange": "Nominal harus antara 0 dan 1.000.000.000.000.000.",
+    "amountErrorInvalid": "Masukkan nominal Rupiah bulat yang valid.",
+    "storageConflict": "Tab lain memperbarui pengaturan tersimpan. Status terbaru dimuat."
   }
 };
 

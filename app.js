@@ -1,15 +1,18 @@
 'use strict';
 
 const el = id => document.getElementById(id);
-const storageKey = 'id-ppn-calc.language';
-const stateKey = 'id-ppn-calc.state.v1';
+const storageKey = STORAGE_KEYS.language;
+const stateStore = createStateStorage();
 const language = el('language');
 const dialog = document.querySelector('dialog');
 const toast = el('toast');
 const toastText = el('toastText');
 const undoBtn = el('undoBtn');
 
+const DERIVED_OUTPUT_IDS = ['heroAmount', 'heroSub', 'bdBase', 'bdDpp', 'bdPpn', 'bdTotal', 'compareText'];
+
 let state = loadState();
+let activeDraftError = null; // null | 'empty' | 'negative' | 'decimal' | 'range' | 'invalid'
 let lastUndoSnapshot = null;
 let toastTimer = 0;
 
@@ -40,22 +43,19 @@ function showToast(message, options = {}) {
 }
 
 function loadState() {
-  try {
-    const raw = localStorage.getItem(stateKey);
-    if (!raw) return normalizeConfig(DEFAULT_CONFIG);
-    const parsed = JSON.parse(raw);
-    if (!parsed || typeof parsed !== 'object') return normalizeConfig(DEFAULT_CONFIG);
-    return normalizeConfig(parsed);
-  } catch {
-    return normalizeConfig(DEFAULT_CONFIG);
+  const loaded = stateStore.load();
+  if (loaded && loaded.state) {
+    return normalizeConfig(loaded.state);
   }
+  return normalizeConfig(DEFAULT_CONFIG);
 }
 
 function saveState() {
-  try {
-    localStorage.setItem(stateKey, JSON.stringify({ ...state, schemaVersion: 1 }));
-  } catch {
-    // Ignore storage quota or private mode restrictions cleanly.
+  const res = stateStore.save(normalizeStateV2(state));
+  if (res && res.conflict && res.externalState) {
+    state = normalizeConfig(res.externalState);
+    render();
+    showToast(messages[currentLang()].storageConflict, { durationMs: 2600 });
   }
 }
 
@@ -155,18 +155,102 @@ if (shareBtn) {
   };
 }
 
+function draftErrorText(reason, t) {
+  switch (reason) {
+    case 'empty': return t.amountErrorEmpty;
+    case 'negative': return t.amountErrorNegative;
+    case 'decimal': return t.amountErrorDecimal;
+    case 'range': return t.amountErrorRange;
+    default: return t.amountErrorInvalid;
+  }
+}
+
+function renderReviewBanner(t) {
+  const banner = el('reviewBanner');
+  if (!banner) return;
+  const notice = getReviewNotice(new Date());
+  if (notice && notice.due) {
+    banner.textContent = t.reviewDueBanner
+      .replace('{effectiveTo}', LAW_META.effectiveTo)
+      .replace('{reviewDue}', LAW_META.reviewDue);
+    banner.hidden = false;
+  } else {
+    banner.textContent = '';
+    banner.hidden = true;
+  }
+}
+
 function render() {
   const code = currentLang();
   const t = messages[code];
-  const res = calculatePpn(state);
-  state = res.config;
+  renderReviewBanner(t);
 
+  const amountInput = el('amount');
+  const errNote = el('amountDraftError');
+  const heroCard = el('heroCard');
+  const copyBtn = el('copySummary');
+  const pill = el('statusPill');
   const isLuxury = state.category === 'luxury';
   const isIncl = state.mode === 'incl';
-  const rateText = isLuxury ? '12%' : '11%';
 
   el('heroLabel').textContent = isIncl ? t.heroLabelIncl : t.heroLabelExcl;
-  const pill = el('statusPill');
+  el('bdDppLabel').textContent = isLuxury ? t.bdDppLuxury : t.bdDppGeneral;
+
+  for (const btn of document.querySelectorAll('[data-preset]')) {
+    btn.setAttribute('aria-pressed', String(!activeDraftError && Number(btn.dataset.preset) === state.amount));
+  }
+  for (const btn of document.querySelectorAll('[data-mode]')) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.mode === state.mode));
+  }
+  for (const btn of document.querySelectorAll('[data-category]')) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.category === state.category));
+  }
+  for (const btn of document.querySelectorAll('[data-rounding]')) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.rounding === state.rounding));
+  }
+
+  if (activeDraftError) {
+    if (heroCard) heroCard.classList.add('pending-input');
+    if (pill) {
+      pill.dataset.category = 'pending';
+      pill.textContent = t.pendingPill;
+    }
+    if (typeof CalculatorKit !== 'undefined' && CalculatorKit.retractDerivedOutputs) {
+      CalculatorKit.retractDerivedOutputs(DERIVED_OUTPUT_IDS, { placeholder: '—', doc: document });
+    } else {
+      for (const id of DERIVED_OUTPUT_IDS) {
+        const node = el(id);
+        if (node) node.textContent = '—';
+      }
+    }
+    el('heroSub').textContent = t.pendingSub;
+    if (copyBtn) copyBtn.disabled = true;
+    if (amountInput) {
+      amountInput.setAttribute('aria-invalid', 'true');
+      amountInput.setAttribute('aria-errormessage', 'amountDraftError');
+    }
+    if (errNote) {
+      errNote.textContent = draftErrorText(activeDraftError, t);
+      errNote.hidden = false;
+    }
+    return;
+  }
+
+  if (heroCard) heroCard.classList.remove('pending-input');
+  if (copyBtn) copyBtn.disabled = false;
+  if (amountInput) {
+    amountInput.removeAttribute('aria-invalid');
+    amountInput.removeAttribute('aria-errormessage');
+  }
+  if (errNote) {
+    errNote.textContent = '';
+    errNote.hidden = true;
+  }
+
+  const res = calculatePpn(state);
+  state = res.config;
+  const rateText = isLuxury ? '12%' : '11%';
+
   pill.dataset.category = state.category;
   pill.textContent = isLuxury ? t.statusLuxury : t.statusGeneral;
 
@@ -176,7 +260,6 @@ function render() {
     .replace('{rate}', rateText);
 
   el('bdBase').textContent = formatIdr(res.base);
-  el('bdDppLabel').textContent = isLuxury ? t.bdDppLuxury : t.bdDppGeneral;
   el('bdDpp').textContent = formatIdr(res.dpp);
   el('bdPpn').textContent = formatIdr(res.ppn);
   el('bdTotal').textContent = formatIdr(res.total);
@@ -188,47 +271,34 @@ function render() {
     .replace('{ppn}', formatIdr(res.alt.ppn))
     .replace('{delta}', deltaStr);
 
-  const amountInput = el('amount');
   if (document.activeElement !== amountInput) {
     amountInput.value = String(state.amount);
-  }
-
-  for (const btn of document.querySelectorAll('[data-preset]')) {
-    btn.setAttribute('aria-pressed', String(Number(btn.dataset.preset) === state.amount));
-  }
-  for (const btn of document.querySelectorAll('[data-mode]')) {
-    btn.setAttribute('aria-pressed', String(btn.dataset.mode === state.mode));
-  }
-  for (const btn of document.querySelectorAll('[data-category]')) {
-    btn.setAttribute('aria-pressed', String(btn.dataset.category === state.category));
-  }
-  for (const btn of document.querySelectorAll('[data-rounding]')) {
-    btn.setAttribute('aria-pressed', String(btn.dataset.rounding === state.rounding));
   }
 }
 
 el('amount').oninput = () => {
-  const raw = el('amount').value;
-  if (raw === '') {
-    state = normalizeConfig({ ...state, amount: 0 });
-    saveState();
+  const inputEl = el('amount');
+  const parsed = parseAmountDraft(inputEl.value, { badInput: Boolean(inputEl.validity?.badInput) });
+  if (!parsed.ok) {
+    activeDraftError = parsed.reason;
     render();
     return;
   }
-  const num = Number(raw);
-  if (Number.isFinite(num) && num >= 0) {
-    state = normalizeConfig({ ...state, amount: num });
-    saveState();
-    render();
-  }
+  activeDraftError = null;
+  state = normalizeConfig({ ...state, amount: parsed.value });
+  saveState();
+  render();
 };
 
 el('amount').onblur = () => {
+  if (activeDraftError) return;
   el('amount').value = String(state.amount);
 };
 
 el('clearAmount').onclick = () => {
+  activeDraftError = null;
   state = normalizeConfig({ ...state, amount: 0 });
+  el('amount').value = '0';
   saveState();
   render();
   el('amount').focus();
@@ -236,7 +306,9 @@ el('clearAmount').onclick = () => {
 
 for (const btn of document.querySelectorAll('[data-preset]')) {
   btn.onclick = () => {
+    activeDraftError = null;
     state = normalizeConfig({ ...state, amount: Number(btn.dataset.preset) });
+    el('amount').value = String(state.amount);
     saveState();
     render();
   };
@@ -267,6 +339,7 @@ for (const btn of document.querySelectorAll('[data-rounding]')) {
 }
 
 el('copySummary').onclick = async () => {
+  if (activeDraftError) return;
   const t = messages[currentLang()];
   const res = calculatePpn(state);
   const text = t.summaryTemplate
@@ -303,7 +376,9 @@ el('copySummary').onclick = async () => {
 
 el('resetBtn').onclick = () => {
   lastUndoSnapshot = { ...state };
+  activeDraftError = null;
   state = normalizeConfig(DEFAULT_CONFIG);
+  el('amount').value = String(state.amount);
   saveState();
   render();
   showToast(messages[currentLang()].resetDone, { durationMs: 4200, canUndo: true });
@@ -311,8 +386,10 @@ el('resetBtn').onclick = () => {
 
 undoBtn.onclick = () => {
   if (!lastUndoSnapshot) return;
+  activeDraftError = null;
   state = normalizeConfig(lastUndoSnapshot);
   lastUndoSnapshot = null;
+  el('amount').value = String(state.amount);
   saveState();
   render();
   clearTimeout(toastTimer);
@@ -322,6 +399,18 @@ undoBtn.onclick = () => {
     try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
   }
 };
+
+window.addEventListener('storage', event => {
+  if (event.key === STORAGE_KEYS.stateV2 || event.key === STORAGE_KEYS.stateV1) {
+    if (!activeDraftError) {
+      const reloaded = stateStore.reloadFromExternal();
+      if (reloaded && reloaded.state) {
+        state = normalizeConfig(reloaded.state);
+        render();
+      }
+    }
+  }
+});
 
 document.addEventListener('keydown', event => {
   if (event.key === '?' && !event.ctrlKey && !event.metaKey && !event.altKey) {

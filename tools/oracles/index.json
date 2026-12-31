@@ -1,0 +1,518 @@
+{
+  "schemaVersion": "1.0.0",
+  "appId": "id-ppn-calc",
+  "cases": [
+    {
+      "id": "ID-PPN-LAW-SPEC-CASE-1",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "id-ppn-2025-2026",
+      "sourceRefs": [
+        "LAW-SPEC.md#4-case-1",
+        "PMK-131/2024"
+      ],
+      "input": {
+        "amount": "100000000",
+        "mode": "excl",
+        "category": "general",
+        "rounding": "round"
+      },
+      "expected": {
+        "base": "100000000",
+        "dpp": "91666667",
+        "ppn": "11000000",
+        "total": "111000000",
+        "altPpn": "12000000",
+        "altPpnDelta": "1000000"
+      },
+      "derivation": [
+        "dpp = round_half_up(100,000,000 * 11 / 12) = round_half_up(91,666,666.666...) = 91,666,667",
+        "ppn = round_half_up(100,000,000 * 11 / 100) = 11,000,000",
+        "total = 100,000,000 + 11,000,000 = 111,000,000",
+        "alt luxury ppn = 12,000,000; delta = +1,000,000"
+      ]
+    },
+    {
+      "id": "ID-PPN-LAW-SPEC-CASE-2",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "id-ppn-2025-2026",
+      "sourceRefs": [
+        "LAW-SPEC.md#4-case-2",
+        "PMK-131/2024"
+      ],
+      "input": {
+        "amount": "100000000",
+        "mode": "excl",
+        "category": "luxury",
+        "rounding": "round"
+      },
+      "expected": {
+        "base": "100000000",
+        "dpp": "100000000",
+        "ppn": "12000000",
+        "total": "112000000",
+        "altPpn": "11000000",
+        "altPpnDelta": "-1000000"
+      },
+      "derivation": [
+        "luxury PPnBM uses full 12/12 DPP = 100,000,000",
+        "ppn = 100,000,000 * 12 / 100 = 12,000,000",
+        "total = 100,000,000 + 12,000,000 = 112,000,000"
+      ]
+    },
+    {
+      "id": "ID-PPN-LAW-SPEC-CASE-3",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "id-ppn-2025-2026",
+      "sourceRefs": [
+        "LAW-SPEC.md#4-case-3",
+        "PMK-131/2024"
+      ],
+      "input": {
+        "amount": "1000000",
+        "mode": "excl",
+        "category": "general",
+        "rounding": "round"
+      },
+      "expected": {
+        "base": "1000000",
+        "dpp": "916667",
+        "ppn": "110000",
+        "total": "1110000",
+        "altPpn": "120000",
+        "altPpnDelta": "10000"
+      },
+      "derivation": [
+        "dpp = round_half_up(1,000,000 * 11 / 12) = round_half_up(916,666.666...) = 916,667",
+        "ppn = 1,000,000 * 11 / 100 = 110,000",
+        "total = 1,000,000 + 110,000 = 1,110,000"
+      ]
+    },
+    {
+      "id": "ID-PPN-LAW-SPEC-CASE-4",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "id-ppn-2025-2026",
+      "sourceRefs": [
+        "LAW-SPEC.md#4-case-4",
+        "JDIH-PMK-131/2024"
+      ],
+      "input": {
+        "amount": "500000000",
+        "mode": "excl",
+        "category": "luxury",
+        "rounding": "round"
+      },
+      "expected": {
+        "base": "500000000",
+        "dpp": "500000000",
+        "ppn": "60000000",
+        "total": "560000000",
+        "altPpn": "55000000",
+        "altPpnDelta": "-5000000"
+      },
+      "derivation": [
+        "dpp = 500,000,000 * 12 / 12 = 500,000,000",
+        "ppn = 500,000,000 * 12 / 100 = 60,000,000",
+        "total = 560,000,000"
+      ]
+    },
+    {
+      "id": "ID-PPN-LAW-SPEC-CASE-5",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "id-ppn-2025-2026",
+      "sourceRefs": [
+        "LAW-SPEC.md#4-case-5",
+        "PMK-131/2024"
+      ],
+      "input": {
+        "amount": "12000000",
+        "mode": "excl",
+        "category": "general",
+        "rounding": "round"
+      },
+      "expected": {
+        "base": "12000000",
+        "dpp": "11000000",
+        "ppn": "1320000",
+        "total": "13320000",
+        "altPpn": "1440000",
+        "altPpnDelta": "120000"
+      },
+      "derivation": [
+        "dpp = 12,000,000 * 11 / 12 = 11,000,000 exact",
+        "ppn = 12,000,000 * 11 / 100 = 1,320,000 exact",
+        "total = 13,320,000"
+      ]
+    },
+    {
+      "id": "ID-PPN-HALF-50-FIX",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "id-ppn-2025-2026",
+      "sourceRefs": [
+        "PMK-131/2024",
+        "IEEE-754-half-up-audit"
+      ],
+      "input": {
+        "amount": "50",
+        "mode": "excl",
+        "category": "general",
+        "rounding": "round"
+      },
+      "expected": {
+        "base": "50",
+        "dpp": "46",
+        "ppn": "6",
+        "total": "56",
+        "altPpn": "6",
+        "altPpnDelta": "0"
+      },
+      "derivation": [
+        "dpp = round_half_up(50 * 11 / 12) = round_half_up(45.833...) = 46",
+        "exact ppn = round_half_up(50 * 11 / 100) = round_half_up(5.5) = 6",
+        "fixes legacy IEEE-754 float bug where 0.12 * (11 / 12) = 0.10999999999999999 rounded 5.499999999999999 down to 5",
+        "total = 50 + 6 = 56"
+      ]
+    },
+    {
+      "id": "ID-PPN-INCL-GEN-1110K",
+      "kind": "boundary",
+      "origin": "historical-regression",
+      "ruleVersion": "id-ppn-2025-2026",
+      "sourceRefs": [
+        "id-ppn-calc/tools/verify.mjs"
+      ],
+      "input": {
+        "amount": "1110000",
+        "mode": "incl",
+        "category": "general",
+        "rounding": "round"
+      },
+      "expected": {
+        "base": "1000000",
+        "dpp": "916667",
+        "ppn": "110000",
+        "total": "1110000"
+      },
+      "derivation": [
+        "ppn = round_half_up(1,110,000 * 11 / 111) = 110,000 exact",
+        "base = 1,110,000 - 110,000 = 1,000,000 exact",
+        "dpp = round_half_up(1,000,000 * 11 / 12) = 916,667"
+      ]
+    },
+    {
+      "id": "ID-PPN-INCL-LUX-1120K",
+      "kind": "boundary",
+      "origin": "historical-regression",
+      "ruleVersion": "id-ppn-2025-2026",
+      "sourceRefs": [
+        "id-ppn-calc/tools/verify.mjs"
+      ],
+      "input": {
+        "amount": "1120000",
+        "mode": "incl",
+        "category": "luxury",
+        "rounding": "round"
+      },
+      "expected": {
+        "base": "1000000",
+        "dpp": "1000000",
+        "ppn": "120000",
+        "total": "1120000"
+      },
+      "derivation": [
+        "ppn = round_half_up(1,120,000 * 12 / 112) = 120,000 exact",
+        "base = 1,120,000 - 120,000 = 1,000,000 exact",
+        "dpp = 1,000,000"
+      ]
+    },
+    {
+      "id": "ID-PPN-INCL-LUX-1110K",
+      "kind": "normal",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "id-ppn-2025-2026",
+      "sourceRefs": [
+        "id-ppn-calc/docs/review.local/CODEX-REVIEW.md"
+      ],
+      "input": {
+        "amount": "1110000",
+        "mode": "incl",
+        "category": "luxury",
+        "rounding": "round"
+      },
+      "expected": {
+        "base": "991071",
+        "dpp": "991071",
+        "ppn": "118929",
+        "total": "1110000",
+        "altPpn": "110000",
+        "altPpnDelta": "-8929"
+      },
+      "derivation": [
+        "ppn = round_half_up(1,110,000 * 12 / 112) = round_half_up(118,928.5714...) = 118,929",
+        "base = 1,110,000 - 118,929 = 991,071",
+        "conservation check: 991,071 + 118,929 === 1,110,000"
+      ]
+    },
+    {
+      "id": "ID-PPN-INCL-GEN-100K-ROUND",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "id-ppn-2025-2026",
+      "sourceRefs": [
+        "PMK-131/2024",
+        "id-ppn-calc/tools/verify.mjs"
+      ],
+      "input": {
+        "amount": "100000",
+        "mode": "incl",
+        "category": "general",
+        "rounding": "round"
+      },
+      "expected": {
+        "base": "90090",
+        "dpp": "82583",
+        "ppn": "9910",
+        "total": "100000"
+      },
+      "derivation": [
+        "100,000 * 11 / 111 = 9,909.9099... -> HALF_UP = 9,910",
+        "base = 100,000 - 9,910 = 90,090",
+        "dpp = round_half_up(90,090 * 11 / 12) = round_half_up(82,582.5) = 82,583"
+      ]
+    },
+    {
+      "id": "ID-PPN-INCL-GEN-100K-FLOOR",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "id-ppn-2025-2026",
+      "sourceRefs": [
+        "PMK-131/2024",
+        "id-ppn-calc/tools/verify.mjs"
+      ],
+      "input": {
+        "amount": "100000",
+        "mode": "incl",
+        "category": "general",
+        "rounding": "floor"
+      },
+      "expected": {
+        "base": "90091",
+        "dpp": "82583",
+        "ppn": "9909",
+        "total": "100000"
+      },
+      "derivation": [
+        "100,000 * 11 / 111 = 9,909.9099... -> FLOOR = 9,909",
+        "base = 100,000 - 9,909 = 90,091",
+        "dpp = floor(90,091 * 11 / 12) = floor(82,583.4166...) = 82,583"
+      ]
+    },
+    {
+      "id": "ID-PPN-MAX-GEN-EXCL",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "id-ppn-2025-2026",
+      "sourceRefs": [
+        "id-ppn-calc/tools/verify.mjs"
+      ],
+      "input": {
+        "amount": "1000000000000000",
+        "mode": "excl",
+        "category": "general",
+        "rounding": "round"
+      },
+      "expected": {
+        "base": "1000000000000000",
+        "dpp": "916666666666667",
+        "ppn": "110000000000000",
+        "total": "1110000000000000",
+        "altPpn": "120000000000000",
+        "altPpnDelta": "10000000000000"
+      },
+      "derivation": [
+        "BigInt exact math avoids precision overflow in 1e15 * 11",
+        "dpp = round_half_up(10^15 * 11 / 12) = 916,666,666,666,667",
+        "ppn = 110,000,000,000,000",
+        "total = 1,110,000,000,000,000"
+      ]
+    }
+  ],
+  "r230Probes": {
+    "amount": {
+      "basis": "ID-PPN-AMOUNT-001: Whole non-negative IDR up to 1,000,000,000,000,000; rejects decimals, negatives, and overflow",
+      "digits": 0,
+      "decimal": ".",
+      "signed": false,
+      "empty": null,
+      "zero": 0,
+      "max": "1000000000000000",
+      "grouped": [
+        "1,000,000",
+        1000000
+      ],
+      "extra": [
+        [
+          "123.45",
+          null
+        ],
+        [
+          "1,23",
+          null
+        ],
+        [
+          "１０００",
+          1000
+        ],
+        [
+          "-1",
+          null
+        ],
+        [
+          "1000000000000001",
+          null
+        ],
+        [
+          "9007199254740992",
+          null
+        ]
+      ]
+    },
+    "fields": {
+      "amountField": {
+        "basis": "ID-PPN-FIELD-001: Invalid IDR input retracts total output and recovers cleanly (ID-PPN-CALC-P2-001)",
+        "field": "amount",
+        "outputId": "total",
+        "valid": [
+          "1000000",
+          1110000
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-1",
+            null
+          ],
+          [
+            "100.5",
+            null
+          ],
+          [
+            "1,2,3",
+            null
+          ],
+          [
+            "1000000000000001",
+            null
+          ],
+          [
+            "0",
+            0
+          ],
+          [
+            "1,000,000",
+            1110000
+          ]
+        ]
+      }
+    },
+    "boundaries": {
+      "halfUp50Boundary": {
+        "basis": "ID-PPN-HALF-50: Exact 11/100 half-up boundary where legacy float rounded 5.499999999999999 down to 5",
+        "field": "amount",
+        "outputId": "ppn",
+        "before": [
+          "49",
+          5
+        ],
+        "at": [
+          "50",
+          6
+        ],
+        "after": [
+          "51",
+          6
+        ]
+      },
+      "inclFloorStepBoundary": {
+        "basis": "ID-PPN-INCL-FLOOR-1010: Faktur Pajak floor truncation step boundary for inclusive general PPN (amount * 11 / 111)",
+        "field": "amount",
+        "outputId": "ppn",
+        "before": [
+          {
+            "mode": "incl",
+            "rounding": "floor",
+            "amount": "1009"
+          },
+          99
+        ],
+        "at": [
+          {
+            "mode": "incl",
+            "rounding": "floor",
+            "amount": "1010"
+          },
+          100
+        ],
+        "after": [
+          {
+            "mode": "incl",
+            "rounding": "floor",
+            "amount": "1011"
+          },
+          100
+        ]
+      },
+      "maxAmountBoundary": {
+        "basis": "ID-PPN-MAX-1E15: Upper bound 1,000,000,000,000,000 IDR accepted and +1 rejected",
+        "field": "amount",
+        "outputId": "total",
+        "before": [
+          "999999999999999",
+          1109999999999999
+        ],
+        "at": [
+          "1000000000000000",
+          1110000000000000
+        ],
+        "after": [
+          "1000000000000001",
+          null
+        ]
+      },
+      "ruleSetEnd2026Boundary": {
+        "basis": "ID-PPN-RULESET-2026-END: PMK 131/2024 active through 2026-12-31, retracted on 2027-01-01 pending 2027 review",
+        "field": "amount",
+        "outputId": "ppn",
+        "before": [
+          {
+            "evaluationDate": "2026-12-30",
+            "amount": "1000000"
+          },
+          110000
+        ],
+        "at": [
+          {
+            "evaluationDate": "2026-12-31",
+            "amount": "1000000"
+          },
+          110000
+        ],
+        "after": [
+          {
+            "evaluationDate": "2027-01-01",
+            "amount": "1000000"
+          },
+          null
+        ]
+      }
+    }
+  }
+}

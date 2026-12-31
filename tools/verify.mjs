@@ -83,6 +83,60 @@ test('PPN calculation engine accuracy across 11% general DPP 11/12, 12% luxury, 
   assert.equal(neg.config.mode, 'excl');
   assert.equal(neg.config.category, 'general');
   assert.equal(neg.config.rounding, 'round');
+
+  // Exact BigInt HALF_UP fix at 50 + 100k (fixes legacy IEEE-754 0.12*(11/12)=0.10999999999999999)
+  const half50 = calc.calculatePpn({ amount: 50, mode: 'excl', category: 'general', rounding: 'round' });
+  assert.equal(half50.dpp, 46);
+  assert.equal(half50.ppn, 6);
+  assert.equal(half50.total, 56);
+  assert.equal(half50.effectiveRate, 0.11);
+  assert.equal(half50.alt.ppnDelta, 0);
+});
+
+test('LAW_META parity, reviewDue threshold, strict draft validation, and lossless v1<->v2 storage migration', () => {
+  const desc = JSON.parse(read('tools/calculator-kit/descriptor.json'));
+  assert.equal(calc.LAW_META.region, desc.LAW_META.region);
+  assert.equal(calc.LAW_META.taxYear, desc.LAW_META.taxYear);
+  assert.equal(calc.LAW_META.effectiveFrom, desc.LAW_META.effectiveFrom);
+  assert.equal(calc.LAW_META.effectiveTo, desc.LAW_META.effectiveTo);
+  assert.equal(calc.LAW_META.reviewDue, desc.LAW_META.reviewDue);
+  assert.equal(calc.LAW_META.authority, desc.LAW_META.authority);
+  assert.equal(calc.LAW_META.officialUrl, desc.LAW_META.officialUrl);
+  assert.equal(calc.getReviewNotice(new Date('2026-12-31T12:00:00Z')).due, false);
+  assert.equal(calc.getReviewNotice(new Date('2027-01-01T00:00:00+07:00')).due, false);
+  assert.equal(calc.getReviewNotice(new Date('2027-01-02T00:00:00+07:00')).due, true);
+
+  assert.deepEqual(calc.parseAmountDraft('1000000'), { ok: true, reason: null, value: 1000000 });
+  assert.deepEqual(calc.parseAmountDraft('1,000,000'), { ok: true, reason: null, value: 1000000 });
+  assert.deepEqual(calc.parseAmountDraft('0'), { ok: true, reason: null, value: 0 });
+  assert.equal(calc.parseAmountDraft('').reason, 'empty');
+  assert.equal(calc.parseAmountDraft('-1').reason, 'negative');
+  assert.equal(calc.parseAmountDraft('100.5').reason, 'decimal');
+  assert.equal(calc.parseAmountDraft('1,2,3').reason, 'invalid');
+  assert.equal(calc.parseAmountDraft('1e5').reason, 'invalid');
+  assert.equal(calc.parseAmountDraft('1000000000000001').reason, 'range');
+  assert.equal(calc.parseAmountDraft('', { badInput: true }).reason, 'invalid');
+
+  // Memory adapter test: v1 -> v2 -> edit -> rollback -> edit v1 -> re-upgrade v2
+  const map = new Map([[calc.STORAGE_KEYS.stateV1, JSON.stringify({ schemaVersion: 1, amount: 500000, mode: 'incl', category: 'luxury', rounding: 'floor' })]]);
+  const adapter = {
+    get: k => (map.has(k) ? map.get(k) : null),
+    set: (k, v) => { map.set(String(k), String(v)); return true; },
+    remove: k => { map.delete(k); return true; }
+  };
+  const store1 = calc.createStateStorage(adapter);
+  const loaded = store1.load();
+  assert.equal(loaded.status, 'migrated-v1-to-v2');
+  assert.deepEqual(loaded.state, { schemaVersion: 2, amount: '500000', mode: 'incl', category: 'luxury', rounding: 'floor' });
+  const saved = store1.save({ schemaVersion: 2, amount: '2500000', mode: 'excl', category: 'general', rounding: 'round' });
+  assert.equal(saved.saved, true);
+  assert.equal(saved.mirrorSaved, true);
+  // Simulate rollback to legacy v1 editing stateV1
+  map.set(calc.STORAGE_KEYS.stateV1, JSON.stringify({ schemaVersion: 1, amount: 750000, mode: 'incl', category: 'general', rounding: 'floor' }));
+  const store2 = calc.createStateStorage(adapter);
+  const reloaded = store2.load();
+  assert.equal(reloaded.status, 'reupgraded-modified-v1');
+  assert.deepEqual(reloaded.state, { schemaVersion: 2, amount: '750000', mode: 'incl', category: 'general', rounding: 'floor' });
 });
 
 test('one portable file with same version, full license, and dual traffic-flow links in Help', () => {
